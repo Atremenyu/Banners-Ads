@@ -7,15 +7,23 @@ interface GifEncoderInstance {
     index: Uint8Array,
     width: number,
     height: number,
-    opts?: { palette?: number[][]; delay?: number; transparent?: boolean; transparentIndex?: number }
+    opts?: { palette?: number[][]; delay?: number; transparent?: boolean; transparentIndex?: number; dispose?: number }
   ) => void;
   finish: () => void;
   bytes: () => Uint8Array;
 }
 
 type GifEncoderFactory = () => GifEncoderInstance;
-type QuantizeFunction = (rgba: Uint8ClampedArray | Uint8Array, maxColors: number) => number[][];
-type ApplyPaletteFunction = (rgba: Uint8ClampedArray | Uint8Array, palette: number[][]) => Uint8Array;
+type QuantizeFunction = (
+  rgba: Uint8ClampedArray | Uint8Array,
+  maxColors: number,
+  opts?: { format?: 'rgb565' | 'rgb444' | 'rgba4444'; oneBitAlpha?: boolean; clearAlphaThreshold?: number }
+) => number[][];
+type ApplyPaletteFunction = (
+  rgba: Uint8ClampedArray | Uint8Array,
+  palette: number[][],
+  format?: 'rgb565' | 'rgb444' | 'rgba4444'
+) => Uint8Array;
 
 interface OmggifReaderInstance {
   numFrames: () => number;
@@ -462,4 +470,70 @@ export async function optimizeGifBanner(
     isUnder180KB: bestBytes.length <= maxBytes,
     compressionRatio: Number(compressionRatio.toFixed(1)),
   };
+}
+
+/**
+ * Encodes one or more RGBA canvases into a standard static or animated GIF Blob,
+ * preserving transparency when present.
+ */
+export async function encodeGifFromFrames(
+  frames: Array<{ canvas: HTMLCanvasElement; delayMs: number }>,
+  options: { maxColors?: number; onProgress?: (percent: number) => void } = {}
+): Promise<Blob> {
+  if (frames.length === 0) {
+    throw new Error('No hay fotogramas para codificar en GIF.');
+  }
+  const maxColors = Math.max(8, Math.min(256, options.maxColors ?? 256));
+  const encoder = createGifEncoder();
+  const quantize = getQuantizeFn();
+  const applyPalette = getApplyPaletteFn();
+
+  for (let i = 0; i < frames.length; i++) {
+    const { canvas, delayMs } = frames[i];
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) continue;
+
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const rgba = imgData.data;
+
+    let hasTransparency = false;
+    for (let p = 3; p < rgba.length; p += 4) {
+      if (rgba[p] < 128) {
+        hasTransparency = true;
+        break;
+      }
+    }
+
+    const format = hasTransparency ? 'rgba4444' : 'rgb565';
+    const palette = quantize(rgba, maxColors, {
+      format,
+      oneBitAlpha: hasTransparency,
+      clearAlphaThreshold: 128,
+    });
+    const indexedPixels = applyPalette(rgba, palette, format);
+
+    let transparentIndex = 0;
+    if (hasTransparency) {
+      const idx = palette.findIndex((c) => c.length >= 4 && c[3] === 0);
+      transparentIndex = idx >= 0 ? idx : 0;
+    }
+
+    encoder.writeFrame(indexedPixels, canvas.width, canvas.height, {
+      palette,
+      delay: Math.max(20, delayMs),
+      transparent: hasTransparency,
+      transparentIndex,
+      dispose: hasTransparency ? 2 : 1,
+    });
+
+    if (options.onProgress) {
+      options.onProgress(Math.round(((i + 1) / frames.length) * 100));
+    }
+    if (i % 4 === 3) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+
+  encoder.finish();
+  return new Blob([encoder.bytes()], { type: 'image/gif' });
 }

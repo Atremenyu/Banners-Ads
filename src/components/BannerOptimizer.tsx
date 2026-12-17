@@ -970,11 +970,11 @@ const BannerOptimizer: React.FC = () => {
           <Grid container spacing={2.5}>
             {[
               {
-                title: 'Conversor de Formatos',
-                desc: 'Convierte lotes de imágenes entre WebP, PNG y JPEG con control de calidad.',
+                title: 'Conversor Multi-Formato',
+                desc: 'WebP, APNG, GIF, AVIF, ICO, BMP, TGA, TIFF, QOI y PPM. Preserva GIF animado.',
                 path: '/conversor-formatos',
                 icon: <TransformIcon color="primary" />,
-                badge: 'Lotes'
+                badge: 'Multi'
               },
               {
                 title: 'Compresor con Vista en Vivo',

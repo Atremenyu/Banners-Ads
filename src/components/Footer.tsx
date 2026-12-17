@@ -66,6 +66,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link component={RouterLink} to="/conversor-formatos" color="text.secondary" variant="body2" sx={{ textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
+                  Conversor Multi-Formato
+                </Link>
+              </li>
+              <li>
                 <Link component={RouterLink} to="/color-studio" color="text.secondary" variant="body2" sx={{ textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
                   Color Studio
                 </Link>

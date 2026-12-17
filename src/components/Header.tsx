@@ -58,7 +58,6 @@ const categories: CategoryGroup[] = [
     items: [
       { label: 'Optimizador Banners', desc: 'Recorta, reencuadra y comprime WebP/JPEG', path: '/', icon: <CropIcon fontSize="small" />, badge: 'Pro' },
       { label: 'Banners GIF (≤180KB)', desc: 'Optimiza banners GIF animados para Google Ads', path: '/gif-optimizer', icon: <AnimationIcon fontSize="small" />, badge: '≤180K' },
-      { label: 'Conversor de Formatos', desc: 'Convierte por lotes entre WebP, PNG y JPEG', path: '/conversor-formatos', icon: <TransformIcon fontSize="small" />, badge: 'Nuevo' },
       { label: 'Compresor en Vivo', desc: 'Comparador antes y después en pantalla dividida', path: '/compresor-imagenes', icon: <CompareIcon fontSize="small" />, badge: 'Nuevo' },
       { label: 'Ratio Calculator', desc: 'Calcula dimensiones y ratios con subida de imagen', path: '/aspect-ratio', icon: <AspectRatioIcon fontSize="small" /> },
       { label: 'QR Studio', desc: 'Genera códigos QR para URLs, Wi-Fi y WhatsApp', path: '/qr-studio', icon: <QrCodeIcon fontSize="small" /> },
@@ -69,6 +68,7 @@ const categories: CategoryGroup[] = [
     title: 'Utilidades de Imagen',
     icon: <ToolsIcon fontSize="small" />,
     items: [
+      { label: 'Conversor de Formatos', desc: 'WebP, APNG, GIF, AVIF, ICO, BMP, TGA, TIFF, QOI y PPM', path: '/conversor-formatos', icon: <TransformIcon fontSize="small" />, badge: 'Nuevo' },
       { label: 'Generador de Favicons', desc: 'Crea el paquete ICO, Apple Touch y site.webmanifest', path: '/favicon-generator', icon: <LanguageIcon fontSize="small" />, badge: 'Nuevo' },
       { label: 'Redes Sociales', desc: 'Redimensiona para Instagram, TikTok, X y YouTube', path: '/redimensionador-redes', icon: <ShareIcon fontSize="small" />, badge: 'Nuevo' },
       { label: 'Limpiador EXIF', desc: 'Elimina coordenadas GPS y datos privados de fotos', path: '/limpiador-exif', icon: <SecurityIcon fontSize="small" />, badge: 'Privacidad' },
